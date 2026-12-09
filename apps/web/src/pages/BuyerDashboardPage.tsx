@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { OrderTimelineStepper } from '../components/Graphics';
 import { StatusBox } from '../components/StatusBox';
 import { useAuth } from '../context/AuthContext';
 import { apiFetch } from '../lib/apiClient';
@@ -185,18 +186,21 @@ export function BuyerDashboardPage() {
           ) : (
             <ul className="module-list">
               {orders.map((o) => (
-                <li key={o.id}>
-                  <strong>{o.orderNumber}</strong> · ₹{o.grossAmount.toLocaleString('en-IN')} ·{' '}
-                  {o.status}{' '}
-                  {o.status === 'CREATED' && (
-                    <button
-                      type="button"
-                      className="btn-secondary"
-                      onClick={() => setConfirmOrder({ id: o.id, nextStatus: 'CONFIRMED' })}
-                    >
-                      Confirm Order
-                    </button>
-                  )}
+                <li key={o.id} style={{ marginBottom: '0.75rem' }}>
+                  <div>
+                    <strong>{o.orderNumber}</strong> · ₹{o.grossAmount.toLocaleString('en-IN')} ·{' '}
+                    {o.status}{' '}
+                    {o.status === 'CREATED' && (
+                      <button
+                        type="button"
+                        className="btn-secondary"
+                        onClick={() => setConfirmOrder({ id: o.id, nextStatus: 'CONFIRMED' })}
+                      >
+                        Confirm Order
+                      </button>
+                    )}
+                  </div>
+                  <OrderTimelineStepper status={o.status} />
                 </li>
               ))}
             </ul>

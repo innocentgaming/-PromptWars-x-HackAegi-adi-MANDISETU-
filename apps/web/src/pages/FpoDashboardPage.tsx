@@ -187,23 +187,41 @@ export function FpoDashboardPage() {
           {pools.length === 0 ? (
             <p className="muted">No active collective pools yet.</p>
           ) : (
-            <ul className="module-list">
-              {pools.map((p) => (
-                <li key={p.id}>
-                  <strong>{p.commodity.name}</strong> ({p.grade}) — {p.fpo.name} ·{' '}
-                  {p.currentQuantity}/{p.targetQuantity} {p.unit} · <strong>{p.status}</strong>{' '}
-                  {user?.role === 'FARMER' && p.status !== 'SOLD' && (
-                    <button
-                      type="button"
-                      className="btn-secondary"
-                      onClick={() => void contributeToPool(p.id)}
-                    >
-                      Contribute {contributeQty} Qtl
-                    </button>
-                  )}
-                </li>
-              ))}
-            </ul>
+            <div className="pool-list">
+              {pools.map((p) => {
+                const pct = Math.min(
+                  100,
+                  Math.round((p.currentQuantity / Math.max(1, p.targetQuantity)) * 100),
+                );
+                return (
+                  <article key={p.id} className="metric-box">
+                    <div className="card-header" style={{ marginBottom: '0.25rem' }}>
+                      <strong>
+                        {p.commodity.name} ({p.grade}) — {p.fpo.name}
+                      </strong>
+                      <span className="harvest-pill">{p.status}</span>
+                    </div>
+                    <span>
+                      {p.currentQuantity}/{p.targetQuantity} {p.unit} ({pct}% filled)
+                    </span>
+                    <div className="pool-progress-track" aria-hidden="true">
+                      <div className="pool-progress-fill" style={{ width: `${pct}%` }} />
+                    </div>
+                    {user?.role === 'FARMER' && p.status !== 'SOLD' && (
+                      <div style={{ marginTop: '0.4rem' }}>
+                        <button
+                          type="button"
+                          className="btn-secondary"
+                          onClick={() => void contributeToPool(p.id)}
+                        >
+                          Contribute {contributeQty} Qtl
+                        </button>
+                      </div>
+                    )}
+                  </article>
+                );
+              })}
+            </div>
           )}
         </section>
       </div>

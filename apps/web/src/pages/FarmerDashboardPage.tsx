@@ -3,7 +3,12 @@ import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { NetRealizationBreakdown, QualityGrade } from '@mandisetu/shared';
 import { ConfirmDialog } from '../components/ConfirmDialog';
-import { PriceTrendChart } from '../components/Graphics';
+import {
+  MandiNetworkGraphic,
+  NetRealizationGraphic,
+  OrderTimelineStepper,
+  PriceTrendChart,
+} from '../components/Graphics';
 import { ProvenanceBadge } from '../components/ProvenanceBadge';
 import { StatusBox } from '../components/StatusBox';
 import { useAuth } from '../context/AuthContext';
@@ -328,6 +333,18 @@ export function FarmerDashboardPage() {
 
   return (
     <div className="page-stack">
+      {user && (
+        <section className="greeting-banner">
+          <div>
+            <strong>Welcome back, {user.name}</strong>
+            <p className="muted" style={{ margin: 0 }}>
+              Compare verified mandi prices, inspect net realization after transport, or pool
+              produce with an FPO.
+            </p>
+          </div>
+          <span className="harvest-pill">{user.role}</span>
+        </section>
+      )}
       <div className="metrics-row">
         <div className="metric-box highlight">
           <span>Compared Markets</span>
@@ -491,6 +508,24 @@ export function FarmerDashboardPage() {
                 </div>
               ))}
             </div>
+            {comparisons[0] && (
+              <NetRealizationGraphic
+                marketName={comparisons[0].marketName}
+                grossRevenue={comparisons[0].realization.grossRevenue}
+                totalDeductions={comparisons[0].realization.totalDeductions}
+                estimatedNet={comparisons[0].realization.estimatedNetRealization}
+              />
+            )}
+            <MandiNetworkGraphic
+              nodes={comparisons.map((c) => ({
+                marketId: c.marketId,
+                marketName: c.marketName,
+                district: c.district,
+                distanceKm: c.distanceKm,
+                verifiedModalPrice: c.verifiedModalPrice,
+                estimatedNetRealization: c.realization.estimatedNetRealization,
+              }))}
+            />
           </>
         )}
       </section>
@@ -654,9 +689,13 @@ export function FarmerDashboardPage() {
               <h4>Orders &amp; Transaction History</h4>
               <ul className="module-list">
                 {orders.map((ord) => (
-                  <li key={ord.id}>
-                    <strong>{ord.orderNumber}</strong> · ₹{ord.grossAmount.toLocaleString('en-IN')}{' '}
-                    · {ord.status} ({ord.transactions.length} events)
+                  <li key={ord.id} style={{ marginBottom: '0.75rem' }}>
+                    <div>
+                      <strong>{ord.orderNumber}</strong> · ₹
+                      {ord.grossAmount.toLocaleString('en-IN')} · {ord.status} (
+                      {ord.transactions.length} events)
+                    </div>
+                    <OrderTimelineStepper status={ord.status} />
                   </li>
                 ))}
               </ul>

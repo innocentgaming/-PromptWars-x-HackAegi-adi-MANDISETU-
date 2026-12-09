@@ -15,8 +15,15 @@ export function StatusBox({
 }: StatusBoxProps) {
   if (loading) {
     return (
-      <div className="status-box" role="status" aria-live="polite">
-        Loading data...
+      <div
+        className="status-box skeleton-stack"
+        role="status"
+        aria-live="polite"
+        aria-label="Loading data"
+      >
+        <div className="skeleton-line skeleton-wide" />
+        <div className="skeleton-line skeleton-mid" />
+        <span className="sr-only">Loading data...</span>
       </div>
     );
   }
