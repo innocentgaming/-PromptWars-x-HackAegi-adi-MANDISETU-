@@ -29,6 +29,7 @@ import { transportCostsRoutes } from './modules/transport-costs/transport-costs.
 export async function buildApp() {
   const app = Fastify({
     loggerInstance: logger,
+    bodyLimit: 1_048_576,
   });
 
   await app.register(helmet);
@@ -86,6 +87,27 @@ export async function buildApp() {
       return reply.status(503).send({
         success: false,
         error: { code: 'SERVICE_UNAVAILABLE', message: 'Database connectivity check failed' },
+      });
+    }
+  });
+
+  app.get('/ready', async (request, reply) => {
+    try {
+      await prisma.$queryRaw`SELECT 1`;
+      return ok(
+        {
+          ready: true,
+          database: 'connected',
+          uptimeSeconds: Math.round(process.uptime()),
+          geminiMode: env.GEMINI_API_KEY ? 'live' : 'deterministic-fallback',
+          agmarknetConfigured: Boolean(env.DATA_GOV_API_KEY),
+        },
+        { requestId: request.id },
+      );
+    } catch {
+      return reply.status(503).send({
+        success: false,
+        error: { code: 'NOT_READY', message: 'Database readiness check failed' },
       });
     }
   });

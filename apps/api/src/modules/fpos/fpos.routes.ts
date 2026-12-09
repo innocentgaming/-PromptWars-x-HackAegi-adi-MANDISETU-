@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { createFpoSchema, paginationQuerySchema } from '@mandisetu/shared';
 import { recordAuditLog } from '../../lib/audit.js';
 import { requireAuth, requireRole } from '../../lib/auth-guard.js';
-import { ConflictError, ForbiddenError, NotFoundError } from '../../lib/errors.js';
+import { AppError, ConflictError, ForbiddenError, NotFoundError } from '../../lib/errors.js';
 import { prisma } from '../../lib/prisma.js';
 import { ok, paginated } from '../../lib/response.js';
 
@@ -218,6 +218,16 @@ export async function fposRoutes(app: FastifyInstance): Promise<void> {
 
     const pool = await prisma.collectivePool.findUnique({ where: { id: poolId } });
     if (!pool) throw new NotFoundError('Collective pool');
+    if (pool.status === 'SOLD') {
+      throw new ConflictError('Collective pool has already been sold');
+    }
+    if (input.grade !== pool.grade || input.unit !== pool.unit) {
+      throw new AppError(
+        `Contribution grade (${input.grade}) and unit (${input.unit}) must match pool (${pool.grade} / ${pool.unit})`,
+        400,
+        'GRADE_UNIT_MISMATCH',
+      );
+    }
 
     const membership = await prisma.fpoMembership.findUnique({
       where: { fpoId_farmerId: { fpoId: pool.fpoId, farmerId: farmer.id } },
