@@ -2,7 +2,7 @@ services:
   - type: web
     name: mandisetu-api
     runtime: node
-    plan: starter
+    plan: free
     buildCommand: >-
       npm ci --include=dev &&
       npm run build --workspace=@mandisetu/shared &&
@@ -51,6 +51,6 @@ services:
 
 databases:
   - name: mandisetu-db
-    plan: starter
+    plan: free
     databaseName: mandisetu
     user: mandisetu
