@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink } from 'react-router-dom';
 import { SUPPORTED_LOCALES } from '@mandisetu/shared';
+import { BrandEmblem } from './Graphics';
 import { useAuth } from '../context/AuthContext';
 
 interface LayoutProps {
@@ -20,8 +21,11 @@ export function Layout({ children }: LayoutProps) {
       <header className="app-header">
         <div className="header-top">
           <Link to="/" className="brand-link">
-            <h1 className="brand-title">{t('appTitle')}</h1>
-            <p className="brand-subtitle">{t('tagline')}</p>
+            <BrandEmblem />
+            <div>
+              <h1 className="brand-title">{t('appTitle')}</h1>
+              <p className="brand-subtitle">{t('tagline')}</p>
+            </div>
           </Link>
 
           <div className="header-controls">
@@ -72,6 +76,15 @@ export function Layout({ children }: LayoutProps) {
       <main id="main-content" className="app-main">
         {children}
       </main>
+      <footer className="app-footer">
+        <div className="app-footer-inner">
+          <span>MANDISETU · Transparent Agricultural Market Intelligence</span>
+          <span>
+            Verified mandi data is separated from estimated net realization and non-guaranteed AI
+            insights.
+          </span>
+        </div>
+      </footer>
     </div>
   );
 }

@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { NetRealizationBreakdown, QualityGrade } from '@mandisetu/shared';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { PriceTrendChart } from '../components/Graphics';
 import { ProvenanceBadge } from '../components/ProvenanceBadge';
 import { StatusBox } from '../components/StatusBox';
 import { useAuth } from '../context/AuthContext';
@@ -517,6 +518,7 @@ export function FarmerDashboardPage() {
               <strong>{trends.summary.percentChange}%</strong>
             </div>
           </div>
+          <PriceTrendChart observations={trends.observations} />
         </section>
       )}
 
@@ -535,7 +537,7 @@ export function FarmerDashboardPage() {
         </button>
 
         {insight && (
-          <div className="page-stack" style={{ marginTop: '0.85rem' }}>
+          <div className="ai-insight-panel" style={{ marginTop: '0.85rem' }}>
             <p>{insight.summary}</p>
             <p>
               <strong>Why Suggested:</strong> {insight.whySuggested}

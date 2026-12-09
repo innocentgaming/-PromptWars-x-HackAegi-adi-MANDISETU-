@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import { FeatureIcon, HeroMandiIllustration } from '../components/Graphics';
 import { ProvenanceBadge } from '../components/ProvenanceBadge';
 import { StatusBox } from '../components/StatusBox';
 import { apiFetch } from '../lib/apiClient';
@@ -44,15 +45,42 @@ export function LandingPage() {
   return (
     <div className="page-stack">
       <section className="hero-card">
-        <h2>{t('landing.heroTitle')}</h2>
-        <p>{t('landing.heroBody')}</p>
-        <div className="hero-actions">
-          <Link to="/farmer" className="btn-primary">
-            {t('landing.ctaStart')}
-          </Link>
-          <Link to="/auth" className="btn-secondary">
-            {t('landing.ctaAuth')}
-          </Link>
+        <div className="hero-grid">
+          <div className="hero-copy">
+            <span className="hero-eyebrow">AGMARKNET · FPO Collective · Gemini AI</span>
+            <h2>{t('landing.heroTitle')}</h2>
+            <p>{t('landing.heroBody')}</p>
+            <div className="hero-actions">
+              <Link to="/farmer" className="btn-light">
+                {t('landing.ctaStart')}
+              </Link>
+              <Link to="/auth" className="btn-ghost-hero">
+                {t('landing.ctaAuth')}
+              </Link>
+            </div>
+          </div>
+          <div className="hero-visual">
+            <HeroMandiIllustration />
+          </div>
+        </div>
+      </section>
+
+      <section aria-label="Platform Guarantees" className="trust-strip">
+        <div className="trust-item">
+          <strong>4 Languages</strong>
+          <span>EN · HI · MR · KN</span>
+        </div>
+        <div className="trust-item">
+          <strong>Deterministic Math</strong>
+          <span>Post-transport net realization</span>
+        </div>
+        <div className="trust-item">
+          <strong>FPO Pooling</strong>
+          <span>Grade-validated bulk lots</span>
+        </div>
+        <div className="trust-item">
+          <strong>Verified Buyers</strong>
+          <span>Admin-approved marketplace</span>
         </div>
       </section>
 
@@ -61,15 +89,18 @@ export function LandingPage() {
           {t('landing.howTitle')}
         </h2>
         <div className="three-col">
-          <article className="card">
+          <article className="card feature-card">
+            <FeatureIcon variant="mandi" />
             <h3>{t('landing.step1Title')}</h3>
             <p className="muted">{t('landing.step1Body')}</p>
           </article>
-          <article className="card">
+          <article className="card feature-card">
+            <FeatureIcon variant="calculator" />
             <h3>{t('landing.step2Title')}</h3>
             <p className="muted">{t('landing.step2Body')}</p>
           </article>
-          <article className="card">
+          <article className="card feature-card">
+            <FeatureIcon variant="fpo" />
             <h3>{t('landing.step3Title')}</h3>
             <p className="muted">{t('landing.step3Body')}</p>
           </article>
