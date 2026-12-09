@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "npm ci --include=dev",
+  "buildCommand": "npm run build --workspace=@mandisetu/shared && npx --workspace=@mandisetu/api prisma generate --schema=prisma/postgres/schema.prisma && npm run build --workspace=@mandisetu/api && VITE_API_BASE_URL=/api/v1 npm run build --workspace=@mandisetu/web",
+  "outputDirectory": "apps/web/dist",
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api" },
+    { "source": "/health", "destination": "/api" },
+    { "source": "/ready", "destination": "/api" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
