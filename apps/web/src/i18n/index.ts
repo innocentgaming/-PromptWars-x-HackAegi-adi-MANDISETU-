@@ -1,0 +1,208 @@
+import i18n from 'i18next';
+import { initReactI18next } from 'react-i18next';
+import { webEnv } from '../config/env';
+
+const resources = {
+  en: {
+    translation: {
+      appTitle: 'MANDISETU',
+      tagline: 'Transparent Agricultural Market Intelligence & Collective Selling',
+      nav: {
+        home: 'Home',
+        farmer: 'Farmer',
+        fpo: 'FPO',
+        buyer: 'Buyer',
+        admin: 'Admin',
+        login: 'Sign In',
+        logout: 'Sign Out',
+      },
+      landing: {
+        heroTitle: 'Sell Smarter. Keep More of Every Harvest.',
+        heroBody:
+          'Compare verified mandi prices, calculate your true net realization after transport and fees, get Gemini AI guidance, and pool produce through Farmer Producer Organizations (FPOs).',
+        ctaStart: 'Open Farmer Dashboard',
+        ctaAuth: 'Sign In / Register',
+        howTitle: 'How MANDISETU Works',
+        step1Title: '1. Compare Verified Prices',
+        step1Body: 'Check real mandi rates by commodity, grade, unit, and observation date.',
+        step2Title: '2. Estimate Net Realization',
+        step2Body: 'Subtract transport, loading, and mandi fees to see true take-home returns.',
+        step3Title: '3. Sell Collectively or Direct',
+        step3Body: 'Join FPO bulk pools or accept offers from verified buyers with full tracking.',
+        featuresTitle: 'Platform Capabilities',
+        contactTitle: 'Farmer Support & Helpline',
+        contactBody:
+          'Need help using MANDISETU? Reach your nearest FPO Krishi Kendra or call our toll-free farmer desk: 1800-180-1551 (Mon–Sat, 8 AM – 8 PM).',
+        liveSnapshot: 'Live Verified Mandi Snapshot',
+      },
+      provenance: {
+        verified: 'Verified Market Data',
+        estimated: 'Estimated Calculation',
+        ai: 'AI Advisory (Non-Guaranteed)',
+      },
+      calculator: {
+        title: 'Net Realization Estimator',
+        subtitle: 'Compare actual expected take-home after transport, mandi fees, and handling.',
+        quantity: 'Quantity (Quintals)',
+        price: 'Quoted Price (₹ / Quintal)',
+        distance: 'Distance to Mandi (km)',
+        gross: 'Gross Revenue',
+        deductions: 'Total Deductions',
+        net: 'Estimated Net Realization',
+      },
+    },
+  },
+  hi: {
+    translation: {
+      appTitle: 'मंडीसेतु (MANDISETU)',
+      tagline: 'पारदर्शी कृषि बाज़ार जानकारी और सामूहिक बिक्री मंच',
+      nav: {
+        home: 'होम',
+        farmer: 'किसान',
+        fpo: 'FPO',
+        buyer: 'खरीदार',
+        admin: 'एडमिन',
+        login: 'लॉगिन',
+        logout: 'लॉगआउट',
+      },
+      landing: {
+        heroTitle: 'समझदारी से बेचें, हर फसल पर ज़्यादा कमाएं।',
+        heroBody:
+          'सत्यापित मंडी भावों की तुलना करें, परिवहन और शुल्क के बाद शुद्ध लाभ जानें, AI सलाह लें और FPO के माध्यम से सामूहिक बिक्री करें।',
+        ctaStart: 'किसान डैशबोर्ड खोलें',
+        ctaAuth: 'लॉगिन / रजिस्टर',
+        howTitle: 'मंडीसेतु कैसे काम करता है',
+        step1Title: '1. सत्यापित भाव देखें',
+        step1Body: 'फसल, ग्रेड, इकाई और तारीख के अनुसार मंडी दरों की तुलना करें।',
+        step2Title: '2. शुद्ध आय का अनुमान लगाएं',
+        step2Body: 'भाड़ा, लदान और मंडी शुल्क घटाकर वास्तविक शुद्ध लाभ जानें।',
+        step3Title: '3. सामूहिक या सीधी बिक्री करें',
+        step3Body: 'FPO पूल से जुड़ें या सत्यापित खरीदारों के ऑफ़र स्वीकार करें।',
+        featuresTitle: 'मुख्य विशेषताएं',
+        contactTitle: 'किसान सहायता केंद्र',
+        contactBody:
+          'सहायता के लिए अपने नजदीकी FPO कृषि केंद्र से संपर्क करें या टोल-फ्री नंबर 1800-180-1551 पर कॉल करें।',
+        liveSnapshot: 'ताज़ा सत्यापित मंडी भाव',
+      },
+      provenance: {
+        verified: 'सत्यापित मंडी डेटा',
+        estimated: 'अनुमानित गणना',
+        ai: 'AI सलाह (गारंटी नहीं)',
+      },
+      calculator: {
+        title: 'शुद्ध प्राप्ति अनुमानक',
+        subtitle: 'परिवहन, मंडी शुल्क और हैंडलिंग के बाद अनुमानित शुद्ध आय की तुलना करें।',
+        quantity: 'मात्रा (क्विंटल)',
+        price: 'मंडी भाव (₹ / क्विंटल)',
+        distance: 'मंडी की दूरी (किमी)',
+        gross: 'कुल बिक्री मूल्य',
+        deductions: 'कुल कटौती',
+        net: 'अनुमानित शुद्ध आय',
+      },
+    },
+  },
+  mr: {
+    translation: {
+      appTitle: 'मंडीसेतू (MANDISETU)',
+      tagline: 'पारदर्शक कृषी बाजार माहिती आणि सामूहिक विक्री व्यासपीठ',
+      nav: {
+        home: 'मुख्यपृष्ठ',
+        farmer: 'शेतकरी',
+        fpo: 'FPO',
+        buyer: 'खरेदीदार',
+        admin: 'प्रशासक',
+        login: 'लॉगिन',
+        logout: 'बाहेर पडा',
+      },
+      landing: {
+        heroTitle: 'हुशारीने विका, प्रत्येक पिकावर अधिक नफा मिळवा.',
+        heroBody:
+          'सत्यापित मंडी दरांची तुलना करा, वाहतूक आणि शुल्क वजा करून निव्वळ उत्पन्न तपासा आणि FPO द्वारे सामूहिक विक्री करा.',
+        ctaStart: 'शेतकरी डॅशबोर्ड उघडा',
+        ctaAuth: 'लॉगिन / नोंदणी',
+        howTitle: 'मंडीसेतू कसे कार्य करते',
+        step1Title: '1. सत्यापित दर पहा',
+        step1Body: 'पीक, प्रत, एकक आणि तारखेनुसार मंडी दरांची तुलना करा.',
+        step2Title: '2. निव्वळ उत्पन्नाचा अंदाज घ्या',
+        step2Body: 'वाहतूक, हमाली आणि मंडी शुल्क वजा करून खरी रक्कम पहा.',
+        step3Title: '3. सामूहिक किंवा थेट विक्री करा',
+        step3Body: 'FPO पूलमध्ये सहभागी व्हा किंवा सत्यापित खरेदीदारांच्या ऑफर स्वीकारा.',
+        featuresTitle: 'प्लॅटफॉर्म वैशिष्ट्ये',
+        contactTitle: 'शेतकरी मदत केंद्र',
+        contactBody: 'मदतीसाठी जवळच्या FPO कृषी केंद्राशी संपर्क साधा किंवा 1800-180-1551 वर कॉल करा.',
+        liveSnapshot: 'थेट सत्यापित मंडी दर',
+      },
+      provenance: {
+        verified: 'सत्यापित बाजार डेटा',
+        estimated: 'अंदाजित गणना',
+        ai: 'AI सल्ला (हमी नाही)',
+      },
+      calculator: {
+        title: 'निव्वळ उत्पन्न गणक',
+        subtitle: 'वाहतूक, मंडी शुल्क आणि हाताळणी खर्चानंतरचे अंदाजित उत्पन्न तपासा.',
+        quantity: 'प्रमाण (क्विंटल)',
+        price: 'दर (₹ / क्विंटल)',
+        distance: 'मंडी अंतर (किमी)',
+        gross: 'एकूण उत्पन्न',
+        deductions: 'एकूण वजावट',
+        net: 'अंदाजित निव्वळ उत्पन्न',
+      },
+    },
+  },
+  kn: {
+    translation: {
+      appTitle: 'ಮಂಡಿಸೇತು (MANDISETU)',
+      tagline: 'ಪಾರದರ್ಶಕ ಕೃಷಿ ಮಾರುಕಟ್ಟೆ ಮಾಹಿತಿ ಮತ್ತು ಸಾಮೂಹಿಕ ಮಾರಾಟ ವೇದಿಕೆ',
+      nav: {
+        home: 'ಮುಖಪುಟ',
+        farmer: 'ರೈತ',
+        fpo: 'FPO',
+        buyer: 'ಖರೀದಿದಾರ',
+        admin: 'ನಿರ್ವಾಹಕ',
+        login: 'ಲಾಗಿನ್',
+        logout: 'ಲಾಗ್ ಔಟ್',
+      },
+      landing: {
+        heroTitle: 'ಬುದ್ಧಿವಂತಿಕೆಯಿಂದ ಮಾರಾಟ ಮಾಡಿ, ಪ್ರತಿ ಬೆಳೆಯಲ್ಲೂ ಹೆಚ್ಚು ಗಳಿಸಿ.',
+        heroBody: 'ಪರಿಶೀಲಿಸಿದ ಮಂಡಿ ಬೆಲೆಗಳನ್ನು ಹೋಲಿಕೆ ಮಾಡಿ, ಸಾರಿಗೆ ಮತ್ತು ಶುಲ್ಕದ ನಂತರ ನಿವ್ವಳ ಆದಾಯವನ್ನು ಲೆಕ್ಕಹಾಕಿ.',
+        ctaStart: 'ರೈತ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ತೆರೆಯಿರಿ',
+        ctaAuth: 'ಲಾಗಿನ್ / ನೋಂದಣಿ',
+        howTitle: 'ಮಂಡಿಸೇತು ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ',
+        step1Title: '1. ಪರಿಶೀಲಿಸಿದ ಬೆಲೆಗಳನ್ನು ನೋಡಿ',
+        step1Body: 'ಬೆಳೆ, ದರ್ಜೆ ಮತ್ತು ದಿನಾಂಕದ ಪ್ರಕಾರ ಮಂಡಿ ದರಗಳನ್ನು ಹೋಲಿಸಿ.',
+        step2Title: '2. ನಿವ್ವಳ ಆದಾಯ ಅಂದಾಜಿಸಿ',
+        step2Body: 'ಸಾರಿಗೆ ಮತ್ತು ಮಂಡಿ ಶುಲ್ಕವನ್ನು ಕಳೆದು ನಿಜವಾದ ಲಾಭವನ್ನು ನೋಡಿ.',
+        step3Title: '3. ಸಾಮೂಹಿಕ ಅಥವಾ ನೇರ ಮಾರಾಟ',
+        step3Body: 'FPO ಪೂಲ್‌ಗೆ ಸೇರಿ ಅಥವಾ ಪರಿಶೀಲಿಸಿದ ಖರೀದಿದಾರರ ಆಫರ್ ಸ್ವೀಕರಿಸಿ.',
+        featuresTitle: 'ಮುಖ್ಯ ವೈಶಿಷ್ಟ್ಯಗಳು',
+        contactTitle: 'ರೈತ ಸಹಾಯವಾಣಿ',
+        contactBody: 'ಸಹಾಯಕ್ಕಾಗಿ 1800-180-1551 ಗೆ ಕರೆ ಮಾಡಿ.',
+        liveSnapshot: 'ನೇರ ಪರಿಶೀಲಿಸಿದ ಮಂಡಿ ದರಗಳು',
+      },
+      provenance: {
+        verified: 'ಪರಿಶೀಲಿಸಿದ ಮಾರುಕಟ್ಟೆ ಡೇಟಾ',
+        estimated: 'ಅಂದಾಜು ಲೆಕ್ಕಾಚಾರ',
+        ai: 'AI ಸಲಹೆ (ಖಾತ್ರಿ ಇಲ್ಲ)',
+      },
+      calculator: {
+        title: 'ನಿವ್ವಳ ಆದಾಯ ಅಂದಾಜುಗಾರ',
+        subtitle: 'ಸಾರಿಗೆ ಮತ್ತು ಮಂಡಿ ಶುಲ್ಕದ ನಂತರದ ಅಂದಾಜು ಆದಾಯವನ್ನು ಹೋಲಿಸಿ.',
+        quantity: 'ಪ್ರಮಾಣ (ಕ್ವಿಂಟಲ್)',
+        price: 'ಬೆಲೆ (₹ / ಕ್ವಿಂಟಲ್)',
+        distance: 'ಮಂಡಿ ದೂರ (ಕಿಮೀ)',
+        gross: 'ಒಟ್ಟು ಆದಾಯ',
+        deductions: 'ಒಟ್ಟು ಕಡಿತ',
+        net: 'ಅಂದಾಜು ನಿವ್ವಳ ಆದಾಯ',
+      },
+    },
+  },
+};
+
+void i18n.use(initReactI18next).init({
+  resources,
+  lng: webEnv.defaultLocale,
+  fallbackLng: 'en',
+  interpolation: { escapeValue: false },
+});
+
+export default i18n;
