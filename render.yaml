@@ -4,7 +4,7 @@ services:
     runtime: node
     plan: starter
     buildCommand: >-
-      npm ci &&
+      npm ci --include=dev &&
       npm run build --workspace=@mandisetu/shared &&
       npx --workspace=@mandisetu/api prisma generate --schema=prisma/postgres/schema.prisma &&
       npm run build --workspace=@mandisetu/api
