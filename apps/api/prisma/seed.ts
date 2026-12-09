@@ -4,6 +4,13 @@ import { PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
 
 async function main() {
+  if (process.env.NODE_ENV === 'production' && process.env.ALLOW_DEMO_SEED !== 'true') {
+    console.error(
+      'CRITICAL: Refusing to seed demo users, buyers, FPOs, or sample prices in production without ALLOW_DEMO_SEED=true.',
+    );
+    process.exit(1);
+  }
+
   const passwordHash = await bcrypt.hash('Mandisetu@2026', 10);
 
   const adminUser = await prisma.user.upsert({
@@ -153,7 +160,18 @@ async function main() {
     create: { code: 'KG', label: 'Kilogram', kilogramsRatio: 1 },
   });
 
-  const agmarknet = await prisma.priceSource.upsert({
+  const demoSource = await prisma.priceSource.upsert({
+    where: { code: 'DEMO_SAMPLE' },
+    update: {},
+    create: {
+      code: 'DEMO_SAMPLE',
+      name: 'MANDISETU Sample Reference Dataset (Non-Live)',
+      url: 'https://agmarknet.gov.in',
+      isOfficial: false,
+    },
+  });
+
+  await prisma.priceSource.upsert({
     where: { code: 'AGMARKNET' },
     update: {},
     create: {
@@ -218,12 +236,13 @@ async function main() {
     },
   });
 
+  const sampleDay1 = new Date('2026-12-01T00:00:00.000Z');
+  const sampleDay0 = new Date('2026-11-30T00:00:00.000Z');
+
   const existingTomatoPrices = await prisma.marketPrice.count({
     where: { commodityId: tomato.id },
   });
   if (existingTomatoPrices === 0) {
-    const today = new Date();
-    const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000);
     await prisma.marketPrice.createMany({
       data: [
         {
@@ -231,53 +250,54 @@ async function main() {
           commodityId: tomato.id,
           gradeId: gradeA.id,
           unitId: unitQuintal.id,
-          sourceId: agmarknet.id,
+          sourceId: demoSource.id,
           grade: 'A',
           unit: 'QUINTAL',
           minPrice: 1400,
           maxPrice: 1950,
           modalPrice: 1750,
-          observationDate: today,
-          sourceName: 'AGMARKNET',
-          isVerified: true,
+          observationDate: sampleDay1,
+          sourceName: 'DEMO_SAMPLE',
+          isVerified: false,
         },
         {
           marketId: puneMandi.id,
           commodityId: tomato.id,
           gradeId: gradeA.id,
           unitId: unitQuintal.id,
-          sourceId: agmarknet.id,
+          sourceId: demoSource.id,
           grade: 'A',
           unit: 'QUINTAL',
           minPrice: 1650,
           maxPrice: 2200,
           modalPrice: 1980,
-          observationDate: today,
-          sourceName: 'AGMARKNET',
-          isVerified: true,
+          observationDate: sampleDay1,
+          sourceName: 'DEMO_SAMPLE',
+          isVerified: false,
         },
         {
           marketId: kolarMandi.id,
           commodityId: tomato.id,
           gradeId: gradeA.id,
           unitId: unitQuintal.id,
-          sourceId: agmarknet.id,
+          sourceId: demoSource.id,
           grade: 'A',
           unit: 'QUINTAL',
           minPrice: 1500,
           maxPrice: 2050,
           modalPrice: 1820,
-          observationDate: yesterday,
-          sourceName: 'AGMARKNET',
-          isVerified: true,
+          observationDate: sampleDay0,
+          sourceName: 'DEMO_SAMPLE',
+          isVerified: false,
         },
       ],
     });
   }
 
-  const existingPrices = await prisma.marketPrice.count();
-  if (existingPrices === 0) {
-    const today = new Date();
+  const existingOnionPrices = await prisma.marketPrice.count({
+    where: { commodityId: onion.id },
+  });
+  if (existingOnionPrices === 0) {
     await prisma.marketPrice.createMany({
       data: [
         {
@@ -285,60 +305,70 @@ async function main() {
           commodityId: onion.id,
           gradeId: gradeA.id,
           unitId: unitQuintal.id,
-          sourceId: agmarknet.id,
+          sourceId: demoSource.id,
           grade: 'A',
           unit: 'QUINTAL',
           minPrice: 1850,
           maxPrice: 2350,
           modalPrice: 2150,
-          observationDate: today,
-          sourceName: 'AGMARKNET',
-          isVerified: true,
+          observationDate: sampleDay1,
+          sourceName: 'DEMO_SAMPLE',
+          isVerified: false,
         },
         {
           marketId: puneMandi.id,
           commodityId: onion.id,
           gradeId: gradeA.id,
           unitId: unitQuintal.id,
-          sourceId: agmarknet.id,
+          sourceId: demoSource.id,
           grade: 'A',
           unit: 'QUINTAL',
           minPrice: 2050,
           maxPrice: 2550,
           modalPrice: 2380,
-          observationDate: today,
-          sourceName: 'AGMARKNET',
-          isVerified: true,
+          observationDate: sampleDay1,
+          sourceName: 'DEMO_SAMPLE',
+          isVerified: false,
         },
+      ],
+    });
+  }
+
+  const existingWheatPrices = await prisma.marketPrice.count({
+    where: { commodityId: wheat.id },
+  });
+  if (existingWheatPrices === 0) {
+    await prisma.marketPrice.createMany({
+      data: [
         {
           marketId: lasalgaon.id,
           commodityId: wheat.id,
           gradeId: gradeFaq.id,
           unitId: unitQuintal.id,
-          sourceId: agmarknet.id,
+          sourceId: demoSource.id,
           grade: 'FAQ',
           unit: 'QUINTAL',
           minPrice: 2280,
           maxPrice: 2520,
           modalPrice: 2410,
-          observationDate: today,
-          sourceName: 'AGMARKNET',
-          isVerified: true,
+          observationDate: sampleDay1,
+          sourceName: 'DEMO_SAMPLE',
+          isVerified: false,
         },
         {
           marketId: puneMandi.id,
           commodityId: wheat.id,
           gradeId: gradeFaq.id,
           unitId: unitQuintal.id,
-          sourceId: agmarknet.id,
+          sourceId: demoSource.id,
           grade: 'FAQ',
           unit: 'QUINTAL',
           minPrice: 2350,
           maxPrice: 2680,
           modalPrice: 2540,
-          observationDate: today,
-          sourceName: 'AGMARKNET',
-          isVerified: true,
+          observationDate: sampleDay1,
+          sourceName: 'DEMO_SAMPLE',
+          isVerified: false,
         },
       ],
     });

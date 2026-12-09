@@ -15,6 +15,7 @@ interface MarketPriceRow {
   modalPrice: number;
   observationDate: string;
   sourceName: string;
+  isVerified?: boolean;
   market: { name: string; district: string; state: string };
   commodity: { name: string };
 }
@@ -110,7 +111,11 @@ export function LandingPage() {
       <section className="card" aria-labelledby="snapshot-heading">
         <div className="card-header">
           <h2 id="snapshot-heading">{t('landing.liveSnapshot')}</h2>
-          <ProvenanceBadge type="VERIFIED_MARKET_DATA" />
+          {prices.length > 0 && prices.every((p) => p.isVerified) ? (
+            <ProvenanceBadge type="VERIFIED_MARKET_DATA" />
+          ) : (
+            <span className="harvest-pill">Sample / Historical Reference (Non-Live)</span>
+          )}
         </div>
         <StatusBox
           loading={loading}
@@ -143,7 +148,9 @@ export function LandingPage() {
                     <td className="num">
                       ₹{p.modalPrice.toLocaleString('en-IN')} / {p.unit}
                     </td>
-                    <td>{p.sourceName}</td>
+                    <td>
+                      {p.sourceName} ({p.isVerified ? 'Verified' : 'Sample'})
+                    </td>
                     <td>{new Date(p.observationDate).toLocaleDateString()}</td>
                   </tr>
                 ))}

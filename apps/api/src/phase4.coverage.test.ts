@@ -1,7 +1,7 @@
 import { Prisma } from '@prisma/client';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { buildApp } from './app.js';
-import { env } from './config/env.js';
+import { env, validateProductionSecrets } from './config/env.js';
 import { apiCache } from './lib/cache.js';
 import {
   ConflictError,
@@ -416,5 +416,33 @@ describe('MANDISETU V3 Phase 4 — Deep Coverage & Branch Hardening', () => {
       url: '/api/v1/fpos/pools',
     });
     expect(poolsRes.statusCode).toBe(200);
+  });
+
+  it('rejects weak, placeholder, and low-entropy JWT secrets in production and accepts strong secrets', () => {
+    const base = { ...env, NODE_ENV: 'production' as const };
+    expect(
+      validateProductionSecrets({
+        ...base,
+        JWT_SECRET: 'mandisetu-local-dev-secret-key-change-in-prod-2026',
+      }).length,
+    ).toBeGreaterThan(0);
+    expect(
+      validateProductionSecrets({
+        ...base,
+        JWT_SECRET: 'replace-with-a-minimum-32-character-random-secret-key',
+      }).length,
+    ).toBeGreaterThan(0);
+    expect(
+      validateProductionSecrets({
+        ...base,
+        JWT_SECRET: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+      }).length,
+    ).toBeGreaterThan(0);
+    expect(
+      validateProductionSecrets({
+        ...base,
+        JWT_SECRET: 'p9X!kL2#mQ8$vR4@zN7^wB3&cF6*jH1%yT5',
+      }),
+    ).toEqual([]);
   });
 });

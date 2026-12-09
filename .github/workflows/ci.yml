@@ -85,11 +85,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Validate & push PostgreSQL Prisma schema
+      - name: Deploy versioned PostgreSQL migrations & verify schema
         run: |
-          npx --workspace=@mandisetu/api prisma validate --schema=prisma/schema.postgresql.prisma
-          npx --workspace=@mandisetu/api prisma generate --schema=prisma/schema.postgresql.prisma
-          npx --workspace=@mandisetu/api prisma db push --schema=prisma/schema.postgresql.prisma --skip-generate
+          npx --workspace=@mandisetu/api prisma validate --schema=prisma/postgres/schema.prisma
+          npx --workspace=@mandisetu/api prisma generate --schema=prisma/postgres/schema.prisma
+          npx --workspace=@mandisetu/api prisma migrate deploy --schema=prisma/postgres/schema.prisma
           npm run db:seed
         env:
           DATABASE_URL: 'postgresql://mandisetu:mandisetu_ci_password@localhost:5432/mandisetu_test'

@@ -1,0 +1,13 @@
+# MANDISETU — Dependency Audit (`npm audit`)
+
+**Date:** 2026-12-09  
+**Commands:** `npm audit --omit=dev` (`EXIT_AUDIT_PROD=1`, 13 advisories: 6 moderate, 7 high) and `npm audit` (18 advisories: 9 moderate, 7 high, 2 critical in dev tooling `tinypool`/`vitest`).
+
+| Package                                             | Installed / Range      | Severity       | Scope                   | Remediation & Risk Status                                                                                                                                                           |
+| --------------------------------------------------- | ---------------------- | -------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@fastify/static` (via `@fastify/swagger-ui@5.2.6`) | `<=10.1.1`             | High           | Prod (Non-prod runtime) | Breaking upgrade to `@fastify/swagger-ui@6.1.5`; mitigated in prod because `/docs` is only registered when `NODE_ENV !== 'production'`.                                             |
+| `zod` (via `@google/genai@0.14.1`)                  | `<4.6.6` (`3.25.76`)   | High           | Prod                    | `@google/genai@0.14.1` depends on `zod-to-json-schema@3.25.2` (`zod@^3.x`); upgrading to `zod@4` breaks `@google/genai`. Mitigated by `bodyLimit: 1_048_576` & bounded Zod schemas. |
+| `i18next`                                           | `<26.3.4` (`24.2.3`)   | Moderate       | Prod (Frontend)         | Breaking upgrade to `i18next@27.2.11`; static bundled locale resources only.                                                                                                        |
+| `deepmerge-ts` & `effect` (via `prisma@6.19.3`)     | `<8.0.0` / `<=3.22.0`  | High           | CLI / Tooling           | Upstream `@prisma/config` transitive dependency; not exposed to HTTP request paths.                                                                                                 |
+| `glob` / `minimatch` / `uuid` (via `gaxios`)        | `<=14.0.5` / `<11.1.1` | Moderate       | Transitive              | Requires upstream major bumps (`prisma@7`, `gaxios@7`).                                                                                                                             |
+| `tinypool` / `@vitest/mocker` (via `vitest@3.2.7`)  | `<=2.1.1` / `<=4.1.11` | Critical / Mod | **Dev only**            | Requires `vitest@5.1.2` major upgrade; never shipped in production runtime.                                                                                                         |

@@ -29,9 +29,9 @@ services:
         'npx',
         '--workspace=@mandisetu/api',
         'prisma',
-        'db',
-        'push',
-        '--schema=prisma/schema.postgresql.prisma',
+        'migrate',
+        'deploy',
+        '--schema=prisma/postgres/schema.prisma',
       ]
 
   api:
