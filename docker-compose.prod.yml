@@ -14,14 +14,34 @@ services:
       timeout: 5s
       retries: 5
 
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    restart: 'no'
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://mandisetu:${POSTGRES_PASSWORD}@db:5432/mandisetu
+    command:
+      [
+        'npx',
+        '--workspace=@mandisetu/api',
+        'prisma',
+        'db',
+        'push',
+        '--schema=prisma/schema.postgresql.prisma',
+      ]
+
   api:
     build:
       context: .
       dockerfile: Dockerfile.api
     restart: unless-stopped
     depends_on:
-      db:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     environment:
       NODE_ENV: production
       PORT: 4000
@@ -34,7 +54,7 @@ services:
     ports:
       - '4000:4000'
     healthcheck:
-      test: ['CMD', 'wget', '-qO-', 'http://localhost:4000/health']
+      test: ['CMD', 'wget', '-qO-', 'http://localhost:4000/ready']
       interval: 15s
       timeout: 5s
       retries: 3
@@ -45,7 +65,8 @@ services:
       dockerfile: Dockerfile.web
     restart: unless-stopped
     depends_on:
-      - api
+      api:
+        condition: service_healthy
     ports:
       - '80:80'
 

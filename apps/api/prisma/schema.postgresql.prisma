@@ -1,0 +1,479 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String   @id @default(cuid())
+  name            String
+  phone           String   @unique
+  passwordHash    String
+  role            String   @default("FARMER") // FARMER | FPO_ADMIN | BUYER | ADMIN
+  preferredLocale String   @default("en") // en | hi | mr | kn
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  sessions              UserSession[]
+  farmerProfile         FarmerProfile?
+  buyerProfile          BuyerProfile?
+  managedFpos           Fpo[]                     @relation("FpoAdmin")
+  notifications         Notification[]
+  aiLogs                AiAdvisoryLog[]
+  auditLogs             AuditLog[]                @relation("AuditActor")
+  buyerVerifications    BuyerVerificationRecord[] @relation("VerificationReviewer")
+  sellingCalculations   SellingCalculation[]
+
+  @@index([role])
+}
+
+model UserSession {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenId   String    @unique
+  userAgent String?
+  ipAddress String?
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, revokedAt])
+}
+
+model FarmerProfile {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  village       String?
+  district      String
+  state         String
+  pincode       String?
+  farmSizeAcres Float?
+  primaryCrops  String   @default("")
+  fpoId         String?
+  fpo           Fpo?     @relation(fields: [fpoId], references: [id], onDelete: SetNull)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  sellingRequests SellingRequest[]
+  memberships     FpoMembership[]
+  contributions   ProduceContribution[]
+
+  @@index([state, district])
+}
+
+model Fpo {
+  id                 String   @id @default(cuid())
+  name               String
+  registrationNumber String   @unique
+  district           String
+  state              String
+  adminUserId        String
+  adminUser          User     @relation("FpoAdmin", fields: [adminUserId], references: [id])
+  verificationStatus String   @default("VERIFIED") // PENDING | VERIFIED | REJECTED
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  members         FarmerProfile[]
+  memberships     FpoMembership[]
+  sellingRequests SellingRequest[]
+  collectivePools CollectivePool[]
+
+  @@index([state, district])
+}
+
+model FpoMembership {
+  id         String        @id @default(cuid())
+  fpoId      String
+  fpo        Fpo           @relation(fields: [fpoId], references: [id], onDelete: Cascade)
+  farmerId   String
+  farmer     FarmerProfile @relation(fields: [farmerId], references: [id], onDelete: Cascade)
+  role       String        @default("MEMBER") // MEMBER | BOARD_MEMBER
+  status     String        @default("ACTIVE") // PENDING | ACTIVE | SUSPENDED
+  joinedAt   DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  @@unique([fpoId, farmerId])
+  @@index([status])
+}
+
+model BuyerProfile {
+  id                 String    @id @default(cuid())
+  userId             String    @unique
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  businessName       String
+  gstNumber          String?
+  licenseNumber      String?
+  district           String
+  state              String
+  verificationStatus String    @default("PENDING") // PENDING | VERIFIED | REJECTED
+  verifiedAt         DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  verificationRecords BuyerVerificationRecord[]
+  requirements        BuyerRequirement[]
+  offers              BuyerOffer[]
+  orders              Order[]
+
+  @@index([verificationStatus])
+}
+
+model BuyerRequirement {
+  id                  String       @id @default(cuid())
+  buyerId             String
+  buyer               BuyerProfile @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+  commodityId         String
+  commodity           Commodity    @relation(fields: [commodityId], references: [id])
+  requiredGrade       String       @default("A")
+  minQuantity         Float
+  maxQuantity         Float?
+  unit                String       @default("QUINTAL")
+  deliveryDistrict    String
+  deliveryState       String
+  deliveryPreferences String?
+  isActive            Boolean      @default(true)
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
+
+  @@index([commodityId, isActive])
+}
+
+model BuyerVerificationRecord {
+  id           String       @id @default(cuid())
+  buyerId      String
+  buyer        BuyerProfile @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+  reviewerId   String?
+  reviewer     User?        @relation("VerificationReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+  decision     String       // PENDING | VERIFIED | REJECTED
+  documentRef  String?
+  notes        String?
+  reviewedAt   DateTime     @default(now())
+
+  @@index([buyerId, reviewedAt])
+}
+
+model Commodity {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  category    String   // CEREAL | PULSE | OILSEED | VEGETABLE | FRUIT | SPICE
+  defaultUnit String   @default("QUINTAL")
+  hsnCode     String?
+  createdAt   DateTime @default(now())
+
+  marketPrices      MarketPrice[]
+  sellingRequests   SellingRequest[]
+  collectivePools   CollectivePool[]
+  contributions     ProduceContribution[]
+  buyerRequirements BuyerRequirement[]
+}
+
+model Grade {
+  id          String   @id @default(cuid())
+  code        String   @unique // A | B | C | FAQ
+  label       String
+  description String?
+  createdAt   DateTime @default(now())
+
+  marketPrices MarketPrice[]
+}
+
+model Unit {
+  id             String   @id @default(cuid())
+  code           String   @unique // QUINTAL | KG | TON
+  label          String
+  kilogramsRatio Float
+  createdAt      DateTime @default(now())
+
+  marketPrices MarketPrice[]
+}
+
+model Market {
+  id          String   @id @default(cuid())
+  name        String
+  apmcCode    String   @unique
+  district    String
+  state       String
+  latitude    Float?
+  longitude   Float?
+  mandiFeePct Float    @default(1.5)
+  createdAt   DateTime @default(now())
+
+  prices          MarketPrice[]
+  handlingCharges HandlingCharge[]
+  orders          Order[]
+
+  @@index([state, district])
+}
+
+model PriceSource {
+  id           String    @id @default(cuid())
+  code         String    @unique // AGMARKNET | ENAM | STATE_APMC
+  name         String
+  url          String?
+  isOfficial   Boolean   @default(true)
+  lastSyncedAt DateTime?
+  createdAt    DateTime  @default(now())
+
+  prices MarketPrice[]
+}
+
+model MarketPrice {
+  id              String       @id @default(cuid())
+  marketId        String
+  market          Market       @relation(fields: [marketId], references: [id], onDelete: Cascade)
+  commodityId     String
+  commodity       Commodity    @relation(fields: [commodityId], references: [id], onDelete: Cascade)
+  gradeId         String?
+  gradeRef        Grade?       @relation(fields: [gradeId], references: [id], onDelete: SetNull)
+  unitId          String?
+  unitRef         Unit?        @relation(fields: [unitId], references: [id], onDelete: SetNull)
+  sourceId        String?
+  priceSource     PriceSource? @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+  grade           String       @default("FAQ")
+  unit            String       @default("QUINTAL")
+  minPrice        Float
+  maxPrice        Float
+  modalPrice      Float
+  observationDate DateTime
+  sourceName      String       @default("AGMARKNET")
+  isVerified      Boolean      @default(true)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@index([commodityId, observationDate])
+  @@index([marketId, observationDate])
+  @@index([grade])
+}
+
+model TransportationEstimate {
+  id                  String   @id @default(cuid())
+  vehicleType         String   // MINI_TRUCK | TRACTOR_TROLLEY | TRUCK_10T
+  distanceKm          Float
+  quantityQuintals    Float
+  ratePerKmPerQuintal Float
+  estimatedFreight    Float
+  createdAt           DateTime @default(now())
+}
+
+model HandlingCharge {
+  id                   String   @id @default(cuid())
+  marketId             String?
+  market               Market?  @relation(fields: [marketId], references: [id], onDelete: SetNull)
+  chargeType           String   // LOADING | UNLOADING | WEIGHING | PACKAGING
+  amountPerUnit        Float
+  unit                 String   @default("QUINTAL")
+  createdAt            DateTime @default(now())
+}
+
+model SellingCalculation {
+  id                      String   @id @default(cuid())
+  userId                  String?
+  user                    User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  commodityName           String
+  grade                   String
+  unit                    String
+  quantity                Float
+  quotedPricePerUnit      Float
+  distanceKm              Float
+  grossRevenue            Float
+  totalDeductions         Float
+  estimatedNetRealization Float
+  createdAt               DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model SellingRequest {
+  id                   String          @id @default(cuid())
+  farmerId             String
+  farmer               FarmerProfile   @relation(fields: [farmerId], references: [id], onDelete: Cascade)
+  commodityId          String
+  commodity            Commodity       @relation(fields: [commodityId], references: [id])
+  grade                String          @default("FAQ")
+  quantity             Float
+  unit                 String          @default("QUINTAL")
+  expectedPricePerUnit Float?
+  status               String          @default("OPEN") // OPEN | POOLED | MATCHED | COMPLETED | CANCELLED
+  fpoId                String?
+  fpo                  Fpo?            @relation(fields: [fpoId], references: [id], onDelete: SetNull)
+  poolId               String?
+  pool                 CollectivePool? @relation(fields: [poolId], references: [id], onDelete: SetNull)
+  notes                String?
+  createdAt            DateTime        @default(now())
+  updatedAt            DateTime        @updatedAt
+
+  offers BuyerOffer[]
+  orders Order[]
+
+  @@index([status])
+  @@index([commodityId])
+}
+
+model CollectivePool {
+  id              String    @id @default(cuid())
+  fpoId           String
+  fpo             Fpo       @relation(fields: [fpoId], references: [id], onDelete: Cascade)
+  commodityId     String
+  commodity       Commodity @relation(fields: [commodityId], references: [id])
+  grade           String    @default("A")
+  unit            String    @default("QUINTAL")
+  targetQuantity  Float
+  currentQuantity Float     @default(0)
+  status          String    @default("OPEN") // OPEN | READY_FOR_BUYER | SOLD | CLOSED
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  requests      SellingRequest[]
+  contributions ProduceContribution[]
+  offers        BuyerOffer[]
+  orders        Order[]
+}
+
+model ProduceContribution {
+  id               String         @id @default(cuid())
+  poolId           String
+  pool             CollectivePool @relation(fields: [poolId], references: [id], onDelete: Cascade)
+  farmerId         String
+  farmer           FarmerProfile  @relation(fields: [farmerId], references: [id], onDelete: Cascade)
+  commodityId      String
+  commodity        Commodity      @relation(fields: [commodityId], references: [id])
+  grade            String         @default("A")
+  quantity         Float
+  unit             String         @default("QUINTAL")
+  collectionStatus String         @default("PLEDGED") // PLEDGED | COLLECTED | VERIFIED
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@index([poolId, farmerId])
+}
+
+model BuyerOffer {
+  id                  String          @id @default(cuid())
+  buyerId             String
+  buyer               BuyerProfile    @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+  sellingRequestId    String?
+  sellingRequest      SellingRequest? @relation(fields: [sellingRequestId], references: [id], onDelete: Cascade)
+  poolId              String?
+  pool                CollectivePool? @relation(fields: [poolId], references: [id], onDelete: Cascade)
+  grade               String          @default("A")
+  offeredPricePerUnit Float
+  quantity            Float
+  unit                String          @default("QUINTAL")
+  deliveryConditions  String?
+  validUntil          DateTime?
+  applicableCosts     Float           @default(0)
+  status              String          @default("PENDING") // PENDING | ACCEPTED | REJECTED | WITHDRAWN
+  notes               String?
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+
+  orders Order[]
+
+  @@index([status])
+  @@index([buyerId])
+}
+
+model Order {
+  id                   String          @id @default(cuid())
+  orderNumber          String          @unique
+  idempotencyKey       String?         @unique
+  sellingRequestId     String?
+  sellingRequest       SellingRequest? @relation(fields: [sellingRequestId], references: [id], onDelete: SetNull)
+  poolId               String?
+  pool                 CollectivePool? @relation(fields: [poolId], references: [id], onDelete: SetNull)
+  offerId              String?
+  offer                BuyerOffer?     @relation(fields: [offerId], references: [id], onDelete: SetNull)
+  buyerId              String
+  buyer                BuyerProfile    @relation(fields: [buyerId], references: [id])
+  marketId             String?
+  market               Market?         @relation(fields: [marketId], references: [id], onDelete: SetNull)
+  agreedPricePerUnit   Float
+  quantity             Float
+  unit                 String          @default("QUINTAL")
+  grossAmount          Float
+  estimatedRealization Float?
+  actualRealization    Float?
+  status               String          @default("CREATED")
+  createdAt            DateTime        @default(now())
+  updatedAt            DateTime        @updatedAt
+
+  transactions TransactionEvent[]
+
+  @@index([status])
+  @@index([buyerId])
+}
+
+model TransactionEvent {
+  id          String   @id @default(cuid())
+  orderId     String
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  eventType   String
+  description String
+  amount      Float?
+  referenceNo String?
+  recordedAt  DateTime @default(now())
+
+  @@index([orderId, recordedAt])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String
+  channel   String   @default("IN_APP")
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, isRead])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actor      User?    @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  entityType String
+  entityId   String
+  action     String
+  metadata   String?
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
+
+model IdempotencyRecord {
+  id           String   @id @default(cuid())
+  key          String   @unique
+  scope        String
+  statusCode   Int
+  responseBody String
+  createdAt    DateTime @default(now())
+  expiresAt    DateTime
+}
+
+model AiAdvisoryLog {
+  id               String   @id @default(cuid())
+  userId           String?
+  user             User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  taskType         String   @default("MARKET_COMPARISON")
+  locale           String   @default("en")
+  promptSummary    String
+  responseText     String
+  modelName        String
+  promptTokens     Int      @default(0)
+  completionTokens Int      @default(0)
+  totalTokens      Int      @default(0)
+  latencyMs        Int      @default(0)
+  isFallback       Boolean  @default(false)
+  createdAt        DateTime @default(now())
+
+  @@index([taskType, createdAt])
+}

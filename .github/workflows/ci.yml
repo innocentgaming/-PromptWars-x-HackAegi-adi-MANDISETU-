@@ -26,6 +26,11 @@ jobs:
       - name: Generate Prisma client
         run: npm run db:generate --workspace=@mandisetu/api
 
+      - name: Prepare SQLite test DB
+        run: npx --workspace=@mandisetu/api prisma db push --skip-generate && npm run db:seed
+        env:
+          DATABASE_URL: 'file:./dev.db'
+
       - name: Check formatting
         run: npm run format:check
 
@@ -41,7 +46,7 @@ jobs:
       - name: Run tests
         run: npm test
         env:
-          DATABASE_URL: 'file:./test.db'
+          DATABASE_URL: 'file:./dev.db'
           JWT_SECRET: 'ci-test-secret-minimum-32-characters-long'
 
       - name: Build all workspaces
@@ -49,3 +54,48 @@ jobs:
 
       - name: Install Playwright Chromium & run E2E + axe-core
         run: npx playwright install chromium && npm run test:e2e
+
+  postgres-verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: mandisetu_test
+          POSTGRES_USER: mandisetu
+          POSTGRES_PASSWORD: mandisetu_ci_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate & push PostgreSQL Prisma schema
+        run: |
+          npx --workspace=@mandisetu/api prisma validate --schema=prisma/schema.postgresql.prisma
+          npx --workspace=@mandisetu/api prisma generate --schema=prisma/schema.postgresql.prisma
+          npx --workspace=@mandisetu/api prisma db push --schema=prisma/schema.postgresql.prisma --skip-generate
+          npm run db:seed
+        env:
+          DATABASE_URL: 'postgresql://mandisetu:mandisetu_ci_password@localhost:5432/mandisetu_test'
+
+      - name: Run API suite against PostgreSQL
+        run: npm run build --workspace=@mandisetu/shared && npm run test --workspace=@mandisetu/api
+        env:
+          DATABASE_URL: 'postgresql://mandisetu:mandisetu_ci_password@localhost:5432/mandisetu_test'
+          JWT_SECRET: 'ci-pg-test-secret-minimum-32-chars-long'
